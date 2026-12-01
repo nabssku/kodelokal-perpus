@@ -52,9 +52,9 @@ export async function updateStock(formData: FormData) {
   if (!id || !Number.isFinite(delta)) must("Data stok tidak valid.", "/dashboard/buku");
   await q(
     `update books
-     set stock_total = greatest(0, stock_total + $2),
-         stock_available = greatest(0, stock_available + $2)
-     where id = $1 and greatest(0, stock_total + $2) >= (stock_total - stock_available)`,
+     set stock_total = greatest(0, stock_total + $2::int),
+         stock_available = greatest(0, stock_available + $2::int)
+     where id = $1 and greatest(0, stock_total + $2::int) >= (stock_total - stock_available)`,
     [id, delta],
   );
   await q(`update books set stock_available = stock_total where stock_available > stock_total and id = $1`, [id]);
@@ -115,7 +115,7 @@ export async function createLoan(formData: FormData) {
       must("Anggota tidak aktif.", "/dashboard/peminjaman");
     }
     await client.query(
-      `insert into loans (book_id, member_id, borrowed_at, due_at) values ($1,$2,current_date,current_date + $3)`,
+      `insert into loans (book_id, member_id, borrowed_at, due_at) values ($1,$2,current_date,current_date + $3::int)`,
       [bookId, memberId, days],
     );
     await client.query(`update books set stock_available = stock_available - 1 where id = $1`, [bookId]);
